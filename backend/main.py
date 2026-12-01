@@ -2,6 +2,7 @@
 from fastapi import FastAPI
 
 from backend.database.db import Base, engine
+from backend.database.auth_models import PasswordResetToken, RevokedToken
 
 from backend.train_routes import router as train_router
 from backend.passenger_routes import router as passenger_router
@@ -13,6 +14,7 @@ from backend.dashboard_routes import router as dashboard_router
 from backend.admin_routes import router as admin_router
 
 
+# Create Database Tables
 Base.metadata.create_all(bind=engine)
 
 
@@ -31,6 +33,7 @@ def home():
     }
 
 
+# Register API Routers
 app.include_router(train_router)
 app.include_router(passenger_router)
 app.include_router(booking_router)

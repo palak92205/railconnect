@@ -25,6 +25,11 @@ class Train(Base):
     destination = Column(String, nullable=False)
     total_seats = Column(Integer, nullable=False)
 
+    # Train Timing and Fare
+    departure_time = Column(String(10), default="00:00")
+    arrival_time = Column(String(10), default="00:00")
+    fare = Column(Integer, default=0)
+
     bookings = relationship(
         "Booking",
         back_populates="train",

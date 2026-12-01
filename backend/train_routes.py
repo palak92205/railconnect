@@ -1,4 +1,4 @@
- 
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -42,7 +42,10 @@ def add_train(
         train_name=train_data.train_name,
         source=train_data.source,
         destination=train_data.destination,
-        total_seats=train_data.total_seats
+        total_seats=train_data.total_seats,
+        departure_time=train_data.departure_time,
+        arrival_time=train_data.arrival_time,
+        fare=train_data.fare
     )
 
     db.add(new_train)
@@ -89,7 +92,10 @@ def get_train_details(
     ).first()
 
     if not train:
-        raise HTTPException(status_code=404, detail="Train not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Train not found"
+        )
 
     return train
 
@@ -107,7 +113,10 @@ def update_train(
     ).first()
 
     if not train:
-        raise HTTPException(status_code=404, detail="Train not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Train not found"
+        )
 
     existing_train = db.query(Train).filter(
         Train.train_number == train_data.train_number,
@@ -125,6 +134,9 @@ def update_train(
     train.source = train_data.source
     train.destination = train_data.destination
     train.total_seats = train_data.total_seats
+    train.departure_time = train_data.departure_time
+    train.arrival_time = train_data.arrival_time
+    train.fare = train_data.fare
 
     db.commit()
     db.refresh(train)
@@ -165,4 +177,3 @@ def delete_train(
     return {
         "message": "Train deleted successfully"
     }
-
