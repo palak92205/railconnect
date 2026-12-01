@@ -144,26 +144,34 @@ Refer to Swagger UI for exact endpoint paths, request parameters and response fo
 
 ## 🧪 Running Tests
 
+Run the following command:
+
 ```bash
-pytest -v
+python -m pytest -v
 ```
+
+**Latest test result:** 3 passed, 1 warning.
 
 Tests cover important API functionality and validation scenarios.
 
 ## 📸 Application Screenshots
 
-Screenshots from the running application will be added here.
+Screenshots captured from the running RailConnect application.
 
 | Functionality | Screenshot |
 |---|---|
-| User Signup and Login | `screenshots/01-signup-login.png` |
-| Failed Login / Unauthorized Access | `screenshots/02-auth-failure.png` |
-| Forgot and Reset Password | `screenshots/03-password-reset.png` |
-| Admin Adds a Train | `screenshots/04-admin-add-train.png` |
-| Train Search and Seat Availability | `screenshots/05-train-search.png` |
-| Ticket Booking and PNR | `screenshots/06-ticket-booking.png` |
-| Booking History and Cancellation | `screenshots/07-cancellation.png` |
-| Successful Test Execution | `screenshots/08-tests.png` |
+| User Signup | ![Signup](screenshots/01-signup.png) |
+| User Login | ![Login](screenshots/01-login.png) |
+| Failed Login | ![Failed Login](screenshots/02-failed-login.png) |
+| Forgot Password | ![Forgot Password](screenshots/03-forgot-password.png) |
+| Password Reset | ![Password Reset](screenshots/04-password-reset.png) |
+| Admin Dashboard | ![Admin Dashboard](screenshots/05-admin-dashboard.png) |
+| Train Search | ![Train Search](screenshots/06-train-search-1.png) |
+| Seat Availability | ![Seat Availability](screenshots/07-seat-availability-1.png) |
+| Booking History | ![Booking History](screenshots/08-booking-history-1.png) |
+| Ticket Cancellation | ![Cancellation](screenshots/09-booking-cancellation.png) |
+| Successful Payment | ![Payment](screenshots/10-payment-success.png) |
+| Successful Refund | ![Refund](screenshots/11-refund-success.png) |
 
 ## 🔒 Security Notes
 
