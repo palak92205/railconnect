@@ -4,6 +4,7 @@ from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from backend.database.db import get_db
 from backend.database.models import Booking, Train, Passenger, User
@@ -103,6 +104,7 @@ def book_ticket(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    # 1. Validate seat number
     seat_number = seat_number.strip().upper()
 
     if not seat_number:
@@ -111,6 +113,14 @@ def book_ticket(
             detail="Seat number cannot be empty"
         )
 
+    # 2. Prevent past journey dates
+    if journey_date < date.today():
+        raise HTTPException(
+            status_code=400,
+            detail="Journey date cannot be in the past"
+        )
+
+    # 3. Check train existence
     train = db.query(Train).filter(
         Train.id == train_id
     ).first()
@@ -121,6 +131,14 @@ def book_ticket(
             detail="Train not found"
         )
 
+    # 4. Prevent booking inactive trains
+    if not train.is_active:
+        raise HTTPException(
+            status_code=400,
+            detail="This train is currently inactive and cannot be booked"
+        )
+
+    # 5. Check passenger ownership
     passenger = db.query(Passenger).filter(
         Passenger.id == passenger_id,
         Passenger.user_id == current_user.id
@@ -132,6 +150,7 @@ def book_ticket(
             detail="Passenger not found"
         )
 
+    # 6. Validate seat number
     valid_seats = generate_seat_numbers(train.total_seats)
 
     if seat_number not in valid_seats:
@@ -140,6 +159,7 @@ def book_ticket(
             detail="Invalid seat number"
         )
 
+    # 7. Check whether seat is already booked
     existing_booking = db.query(Booking).filter(
         Booking.train_id == train_id,
         Booking.journey_date == journey_date,
@@ -149,24 +169,30 @@ def book_ticket(
 
     if existing_booking:
         raise HTTPException(
-            status_code=400,
-            detail="Seat already booked"
+            status_code=409,
+            detail="Seat is already booked. Please select another seat."
         )
 
+    # 8. Count confirmed bookings
     booked_seats = db.query(Booking).filter(
         Booking.train_id == train_id,
         Booking.journey_date == journey_date,
         Booking.status == "confirmed"
     ).count()
 
-    if booked_seats >= train.total_seats:
+    # 9. Check train capacity
+    available_seats = train.total_seats - booked_seats
+
+    if available_seats <= 0:
         raise HTTPException(
             status_code=400,
             detail="No seats available"
         )
 
+    # 10. Generate PNR
     pnr = generate_pnr(db)
 
+    # 11. Create booking
     new_booking = Booking(
         pnr_number=pnr,
         train_id=train_id,
@@ -178,8 +204,19 @@ def book_ticket(
     )
 
     db.add(new_booking)
-    db.commit()
-    db.refresh(new_booking)
+
+    # 12. Commit booking safely
+    try:
+        db.commit()
+        db.refresh(new_booking)
+
+    except IntegrityError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail="Seat is already booked. Please select another seat."
+        )
 
     return new_booking
 
@@ -267,13 +304,22 @@ def check_seat_availability(
             detail="Train not found"
         )
 
+    if not train.is_active:
+        raise HTTPException(
+            status_code=400,
+            detail="This train is currently inactive"
+        )
+
     booked_seats = db.query(Booking).filter(
         Booking.train_id == train_id,
         Booking.journey_date == journey_date,
         Booking.status == "confirmed"
     ).count()
 
-    available_seats = train.total_seats - booked_seats
+    available_seats = max(
+        train.total_seats - booked_seats,
+        0
+    )
 
     return {
         "train_id": train.id,
@@ -300,6 +346,12 @@ def get_available_seats(
         raise HTTPException(
             status_code=404,
             detail="Train not found"
+        )
+
+    if not train.is_active:
+        raise HTTPException(
+            status_code=400,
+            detail="This train is currently inactive"
         )
 
     all_seats = generate_seat_numbers(train.total_seats)

@@ -30,6 +30,14 @@ class Train(Base):
     arrival_time = Column(String(10), default="00:00")
     fare = Column(Integer, default=0)
 
+    # Train Activation Status
+    is_active = Column(
+        Boolean,
+        default=True,
+        nullable=False,
+        server_default=text("true")
+    )
+
     bookings = relationship(
         "Booking",
         back_populates="train",
